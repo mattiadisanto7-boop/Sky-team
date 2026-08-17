@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#07111b" />
+  <title>Cockpit Duo</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="ambient-grid" aria-hidden="true"></div>
+  <main class="shell">
+    <section id="homeView" class="home-card glass">
+      <div class="brand-mark">CD</div>
+      <div class="eyebrow">COOPERATIVE LANDING SIM</div>
+      <h1>Cockpit Duo</h1>
+      <p class="lead">Due persone, un solo atterraggio. Coordinatevi durante il briefing, poi affidatevi ai dadi senza rivelarne i valori.</p>
+
+      <div class="notice">
+        <strong>Versione fan-made con asset originali.</strong> Meccaniche ricostruite per avvicinarsi il più possibile all'esperienza del gioco fisico, senza riprodurne logo, illustrazioni o testi proprietari.
+      </div>
+
+      <label class="field">
+        <span>Il tuo nome</span>
+        <input id="nameInput" maxlength="24" autocomplete="nickname" placeholder="Es. Mattia" />
+      </label>
+
+      <div class="config-grid">
+        <label class="field">
+          <span>Scenario</span>
+          <select id="scenarioSelect"></select>
+        </label>
+        <div id="scenarioPreview" class="scenario-preview"></div>
+      </div>
+
+      <div id="abilityChooser" class="ability-chooser hidden">
+        <div class="section-line">
+          <span>Abilità speciali</span>
+          <small id="abilityRequirement"></small>
+        </div>
+        <div id="abilityOptions" class="ability-options"></div>
+      </div>
+
+      <button id="createBtn" class="primary full">Crea stanza privata</button>
+
+      <div class="divider"><span>oppure entra</span></div>
+      <div class="join-row">
+        <input id="roomInput" maxlength="5" autocomplete="off" placeholder="CODICE" />
+        <button id="joinBtn">Entra</button>
+      </div>
+      <p class="micro">Chi crea la stanza è il <b>Pilota</b>; chi entra è il <b>Copilota</b>. La partita è sincronizzata in tempo reale.</p>
+    </section>
+
+    <section id="gameView" class="hidden">
+      <header class="topbar glass">
+        <div>
+          <div class="eyebrow">STANZA</div>
+          <button id="roomCodeBtn" class="room-code" title="Copia codice">-----</button>
+        </div>
+        <div class="crew" id="crewStatus"></div>
+        <div id="roleBadge" class="role-badge">—</div>
+      </header>
+
+      <section class="mission glass">
+        <div class="mission-main">
+          <div>
+            <div class="eyebrow">MISSIONE</div>
+            <strong id="scenarioName">—</strong>
+          </div>
+          <span id="difficultyBadge" class="difficulty">—</span>
+        </div>
+        <div id="moduleBadges" class="badges"></div>
+        <div class="metrics">
+          <div class="metric"><span>Round</span><strong id="roundValue">—</strong></div>
+          <div class="metric"><span>Quota</span><strong id="altitudeValue">—</strong></div>
+          <div class="metric"><span>Asse</span><strong id="axisMetric">0</strong></div>
+          <div class="metric"><span>Velocità</span><strong id="speedMetric">—</strong></div>
+          <div class="metric"><span>Freni</span><strong id="brakeMetric">—</strong></div>
+          <div class="metric"><span>Caffè</span><strong id="coffeeMetric">0 / 3</strong></div>
+          <div class="metric"><span>Rilanci</span><strong id="rerollMetric">0</strong></div>
+          <div id="timerMetric" class="metric danger hidden"><span>Tempo</span><strong id="timerValue">60</strong></div>
+        </div>
+      </section>
+
+      <section id="messageBar" class="message glass">In attesa…</section>
+
+      <section id="briefingPanel" class="briefing glass hidden">
+        <div>
+          <div class="eyebrow">FASE DI BRIEFING</div>
+          <h2>Adesso potete parlare.</h2>
+          <p>Discutete la strategia generale. Quando entrambi siete pronti, verranno lanciati i dadi privati e inizierà la fase silenziosa.</p>
+        </div>
+        <button id="readyBtn" class="primary">Sono pronto</button>
+      </section>
+
+      <div class="workspace">
+        <aside class="left-column">
+          <section class="glass panel approach-panel">
+            <div class="panel-title">
+              <span>Avvicinamento</span>
+              <small id="airportCode">—</small>
+            </div>
+            <div id="approachTrack" class="approach-track"></div>
+          </section>
+
+          <section id="modulesPanel" class="glass panel modules-panel hidden">
+            <div class="panel-title"><span>Moduli</span><small>scenario</small></div>
+            <div id="moduleControls" class="module-controls"></div>
+          </section>
+
+          <section id="abilitiesPanel" class="glass panel hidden">
+            <div class="panel-title"><span>Abilità</span><small>equipaggio</small></div>
+            <div id="abilityControls" class="ability-controls"></div>
+          </section>
+        </aside>
+
+        <section class="glass panel cockpit-panel">
+          <div class="panel-title cockpit-title">
+            <span>Plancia di controllo</span>
+            <small id="turnIndicator">—</small>
+          </div>
+
+          <div class="cockpit-grid">
+            <article class="system-card axis-card span-2">
+              <header><span>ASSE</span><small>obbligatorio • 1 dado ciascuno</small></header>
+              <div class="axis-gauge">
+                <div class="axis-scale"><span>-2</span><span>-1</span><span>0</span><span>+1</span><span>+2</span></div>
+                <div id="axisPlane" class="axis-plane">✈</div>
+              </div>
+              <div class="dual-slots">
+                <button class="slot pilot-slot" data-slot="axis_pilot"></button>
+                <button class="slot copilot-slot" data-slot="axis_copilot"></button>
+              </div>
+            </article>
+
+            <article class="system-card engine-card span-2">
+              <header><span>MOTORI</span><small>obbligatorio • somma dei dadi</small></header>
+              <div class="speed-band">
+                <div class="band low">0 spazi<br><b>&lt; <span id="blueAero">4.5</span></b></div>
+                <div class="band normal">1 spazio</div>
+                <div class="band high">2 spazi<br><b>&gt; <span id="orangeAero">8.5</span></b></div>
+              </div>
+              <div class="dual-slots">
+                <button class="slot pilot-slot" data-slot="engine_pilot"></button>
+                <button class="slot copilot-slot" data-slot="engine_copilot"></button>
+              </div>
+              <div id="windEngineHint" class="system-note hidden"></div>
+            </article>
+
+            <article class="system-card">
+              <header><span>RADIO</span><small>rimuovi traffico</small></header>
+              <div class="radio-layout">
+                <button class="slot pilot-slot" data-slot="radio_pilot"></button>
+                <div class="copilot-radios">
+                  <button class="slot copilot-slot" data-slot="radio_copilot_1"></button>
+                  <button class="slot copilot-slot" data-slot="radio_copilot_2"></button>
+                </div>
+              </div>
+            </article>
+
+            <article class="system-card">
+              <header><span>CONCENTRAZIONE</span><small>max 3</small></header>
+              <div class="coffee-row">
+                <button class="slot shared-slot coffee-slot" data-slot="coffee_1"></button>
+                <button class="slot shared-slot coffee-slot" data-slot="coffee_2"></button>
+                <button class="slot shared-slot coffee-slot" data-slot="coffee_3"></button>
+              </div>
+              <p class="system-note">Ogni dado qui crea 1 caffè. Prima di piazzare un dado puoi spendere caffè per modificarlo di ±1 per tazza.</p>
+            </article>
+
+            <article class="system-card gear-card span-2">
+              <header><span>CARRELLO</span><small>Pilota • ordine libero</small></header>
+              <div class="switch-row three">
+                <div class="switch-unit"><button class="slot pilot-slot" data-slot="gear_12"></button><span>1–2</span></div>
+                <div class="switch-unit"><button class="slot pilot-slot" data-slot="gear_34"></button><span>3–4</span></div>
+                <div class="switch-unit"><button class="slot pilot-slot" data-slot="gear_56"></button><span>5–6</span></div>
+              </div>
+            </article>
+
+            <article class="system-card flap-card span-2">
+              <header><span>FLAP</span><small>Copilota • da sinistra a destra</small></header>
+              <div class="switch-row four">
+                <div class="switch-unit"><button class="slot copilot-slot" data-slot="flap_12"></button><span>1–2</span></div>
+                <div class="switch-unit"><button class="slot copilot-slot" data-slot="flap_23"></button><span>2–3</span></div>
+                <div class="switch-unit"><button class="slot copilot-slot" data-slot="flap_45"></button><span>4–5</span></div>
+                <div class="switch-unit"><button class="slot copilot-slot" data-slot="flap_56"></button><span>5–6</span></div>
+              </div>
+            </article>
+
+            <article id="normalBrakeCard" class="system-card brakes-card span-2">
+              <header><span>FRENI</span><small>Pilota • da sinistra a destra</small></header>
+              <div class="switch-row three">
+                <div class="switch-unit"><button class="slot pilot-slot" data-slot="brake_2"></button><span>2</span></div>
+                <div class="switch-unit"><button class="slot pilot-slot" data-slot="brake_4"></button><span>4</span></div>
+                <div class="switch-unit"><button class="slot pilot-slot" data-slot="brake_6"></button><span>6</span></div>
+              </div>
+              <p class="system-note">Nel round finale, la velocità deve essere inferiore alla capacità dei freni.</p>
+            </article>
+
+            <article id="iceBrakeCard" class="system-card ice-card span-4 hidden">
+              <header><span>FRENI GHIACCIATI</span><small>coppie uguali • 2 → 3 → 4 → 5</small></header>
+              <div class="ice-grid">
+                <div class="ice-stage"><b>2</b><button class="slot pilot-slot" data-slot="ice_pilot_2"></button><button class="slot copilot-slot" data-slot="ice_copilot_2"></button></div>
+                <div class="ice-stage"><b>3</b><button class="slot pilot-slot" data-slot="ice_pilot_3"></button><button class="slot copilot-slot" data-slot="ice_copilot_3"></button></div>
+                <div class="ice-stage"><b>4</b><button class="slot pilot-slot" data-slot="ice_pilot_4"></button><button class="slot copilot-slot" data-slot="ice_copilot_4"></button></div>
+                <div class="ice-stage"><b>5</b><button class="slot pilot-slot" data-slot="ice_pilot_5"></button><button class="slot copilot-slot" data-slot="ice_copilot_5"></button></div>
+              </div>
+            </article>
+          </div>
+        </section>
+      </div>
+
+      <section id="rerollPanel" class="glass action-panel hidden">
+        <div><div class="eyebrow">RILANCIO CONDIVISO</div><b>Seleziona i dadi che vuoi rilanciare</b><p>Puoi anche confermare senza selezionarne nessuno.</p></div>
+        <button id="confirmRerollBtn" class="primary">Conferma scelta</button>
+      </section>
+
+      <section id="dicePanel" class="glass dice-panel hidden">
+        <div class="dice-header">
+          <div>
+            <div class="eyebrow">I TUOI DADI</div>
+            <b id="diceInstruction">Seleziona un dado</b>
+          </div>
+          <div class="dice-actions">
+            <button id="rerollBtn">↻ Rilancio <span id="rerollBtnCount"></span></button>
+          </div>
+        </div>
+        <div id="diceTray" class="dice-tray"></div>
+        <div id="specialDieTray" class="special-die-tray hidden"></div>
+        <div id="coffeeControls" class="coffee-controls hidden">
+          <span>Caffè sul dado selezionato:</span>
+          <button id="coffeeMinus">−1</button>
+          <strong id="coffeeDelta">0</strong>
+          <button id="coffeePlus">+1</button>
+          <button id="coffeeReset" class="ghost">Azzera</button>
+        </div>
+      </section>
+
+      <section id="endPanel" class="glass end-panel hidden">
+        <div id="endIcon" class="end-icon">✈</div>
+        <h2 id="endTitle">—</h2>
+        <p id="endReason"></p>
+        <button id="restartBtn" class="primary">Rigioca lo stesso scenario</button>
+      </section>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
